@@ -1,0 +1,6 @@
+{
+  "name": "Muhanad AI",
+  "description": "Multilingual Islamic knowledge and timed quiz app in Somali, Arabic, and English with verified lessons, progress tracking, and admin content management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

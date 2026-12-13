@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user learning profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar", "so"] },
+        "darkMode": { "type": "string", "enum": ["system", "light", "dark"] },
+        "totalQuizzesCompleted": { "type": "integer" },
+        "totalCorrectAnswers": { "type": "integer" },
+        "totalQuestionsAnswered": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "darkMode", "totalQuizzesCompleted", "totalCorrectAnswers", "totalQuestionsAnswered", "currentStreak", "createdAt", "updatedAt"]
+    },
+    "QuizResultRecord": {
+      "title": "QuizResultRecord",
+      "description": "Completed quiz result saved per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["quick", "standard", "challenge", "daily", "category", "random"] },
+        "categoryId": { "type": "string" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "mixed"] },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "timeUsedSeconds": { "type": "integer" },
+        "language": { "type": "string", "enum": ["en", "ar", "so"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "categoryId", "level", "totalQuestions", "correctCount", "incorrectCount", "percentage", "timeUsedSeconds", "language", "createdAt"]
+    },
+    "BookmarkRecord": {
+      "title": "BookmarkRecord",
+      "description": "User bookmark for a lesson or quiz question.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["lesson", "question"] },
+        "itemId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemId", "categoryId", "createdAt"]
+    },
+    "LessonProgressRecord": {
+      "title": "LessonProgressRecord",
+      "description": "User lesson completion and offline download state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "downloadedOffline": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lessonId", "categoryId", "completed", "downloadedOffline", "updatedAt"]
+    },
+    "IslamicCategory": {
+      "title": "IslamicCategory",
+      "description": "Official Islamic knowledge category.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "titleEn": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleSo": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "descriptionSo": { "type": "string" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "orderIndex", "titleEn", "titleAr", "titleSo", "descriptionEn", "descriptionAr", "descriptionSo", "published", "updatedAt"]
+    },
+    "IslamicLesson": {
+      "title": "IslamicLesson",
+      "description": "Verified multilingual Islamic study lesson.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "orderIndex": { "type": "integer" },
+        "titleEn": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleSo": { "type": "string" },
+        "summaryEn": { "type": "string" },
+        "summaryAr": { "type": "string" },
+        "summarySo": { "type": "string" },
+        "bodyEn": { "type": "string" },
+        "bodyAr": { "type": "string" },
+        "bodySo": { "type": "string" },
+        "quranReference": { "type": "string" },
+        "quranArabic": { "type": "string" },
+        "hadithReference": { "type": "string" },
+        "hadithGrade": { "type": "string" },
+        "hadithArabic": { "type": "string" },
+        "keyFactsEn": { "type": "array" },
+        "keyFactsAr": { "type": "array" },
+        "keyFactsSo": { "type": "array" },
+        "published": { "type": "boolean" },
+        "verifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "level", "orderIndex", "titleEn", "titleAr", "titleSo", "summaryEn", "summaryAr", "summarySo", "bodyEn", "bodyAr", "bodySo", "quranReference", "quranArabic", "hadithReference", "hadithGrade", "hadithArabic", "keyFactsEn", "keyFactsAr", "keyFactsSo", "published", "verifiedBy", "createdAt", "updatedAt"]
+    },
+    "QuizQuestion": {
+      "title": "QuizQuestion",
+      "description": "Verified multilingual Islamic quiz question.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "recommendedLessonId": { "type": "string" },
+        "questionEn": { "type": "string" },
+        "questionAr": { "type": "string" },
+        "questionSo": { "type": "string" },
+        "optionsEn": { "type": "array" },
+        "optionsAr": { "type": "array" },
+        "optionsSo": { "type": "array" },
+        "correctIndices": { "type": "array" },
+        "multiSelect": { "type": "boolean" },
+        "explanationEn": { "type": "string" },
+        "explanationAr": { "type": "string" },
+        "explanationSo": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "authenticityGrade": { "type": "string" },
+        "dailyFeatured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "verifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "level", "recommendedLessonId", "questionEn", "questionAr", "questionSo", "optionsEn", "optionsAr", "optionsSo", "correctIndices", "multiSelect", "explanationEn", "explanationAr", "explanationSo", "sourceReference", "authenticityGrade", "dailyFeatured", "published", "verifiedBy", "createdAt", "updatedAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "User-reported mistake or verification flag for admin review.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["question", "lesson"] },
+        "targetId": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "resolved", "dismissed"] },
+        "reviewerNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterName", "targetType", "targetId", "targetTitle", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User learning profile and stats."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResultRecord" },
+      "description": "Completed quiz history per user."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkRecord" },
+      "description": "Bookmarked lessons and questions per user."
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgressRecord" },
+      "description": "Lesson completion and offline download flags per user."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/IslamicCategory" },
+      "description": "Official published Islamic knowledge categories."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/IslamicLesson" },
+      "description": "Verified multilingual Islamic lessons."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestion" },
+      "description": "Verified multilingual Islamic quiz questions."
+    },
+    "/contentReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ContentReport" },
+      "description": "Reported content accuracy issues for admin review."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin marker documents."
+    }
+  }
+}

@@ -1,0 +1,293 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email_verified' in request.auth.token &&
+         'email' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         request.auth.token.email == 'suhaybredson3@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.preferredLanguage in ['en', 'ar', 'so'] &&
+             data.darkMode in ['system', 'light', 'dark'] &&
+             data.totalQuizzesCompleted is int && data.totalQuizzesCompleted >= 0 && data.totalQuizzesCompleted <= 100000 &&
+             data.totalCorrectAnswers is int && data.totalCorrectAnswers >= 0 && data.totalCorrectAnswers <= 1000000 &&
+             data.totalQuestionsAnswered is int && data.totalQuestionsAnswered >= 0 && data.totalQuestionsAnswered <= 1000000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuizResult(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.mode in ['quick', 'standard', 'challenge', 'daily', 'category', 'random'] &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.level in ['beginner', 'intermediate', 'advanced', 'mixed'] &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= data.totalQuestions &&
+             data.percentage is int && data.percentage >= 0 && data.percentage <= 100 &&
+             data.timeUsedSeconds is int && data.timeUsedSeconds >= 0 && data.timeUsedSeconds <= 10000 &&
+             data.language in ['en', 'ar', 'so'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.itemType in ['lesson', 'question'] &&
+             data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 128 &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128 &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.completed is bool &&
+             data.downloadedOffline is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCategory(data) {
+      return data.code is string && data.code.size() >= 1 && data.code.size() <= 8 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 150 &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 150 &&
+             data.titleSo is string && data.titleSo.size() >= 1 && data.titleSo.size() <= 150 &&
+             data.descriptionEn is string && data.descriptionEn.size() >= 1 && data.descriptionEn.size() <= 500 &&
+             data.descriptionAr is string && data.descriptionAr.size() >= 1 && data.descriptionAr.size() <= 500 &&
+             data.descriptionSo is string && data.descriptionSo.size() >= 1 && data.descriptionSo.size() <= 500 &&
+             data.published is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLesson(data) {
+      return data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.level in ['beginner', 'intermediate', 'advanced'] &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 2000 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 200 &&
+             data.titleSo is string && data.titleSo.size() >= 1 && data.titleSo.size() <= 200 &&
+             data.summaryEn is string && data.summaryEn.size() >= 1 && data.summaryEn.size() <= 600 &&
+             data.summaryAr is string && data.summaryAr.size() >= 1 && data.summaryAr.size() <= 600 &&
+             data.summarySo is string && data.summarySo.size() >= 1 && data.summarySo.size() <= 600 &&
+             data.bodyEn is string && data.bodyEn.size() >= 1 && data.bodyEn.size() <= 8000 &&
+             data.bodyAr is string && data.bodyAr.size() >= 1 && data.bodyAr.size() <= 8000 &&
+             data.bodySo is string && data.bodySo.size() >= 1 && data.bodySo.size() <= 8000 &&
+             data.quranReference is string && data.quranReference.size() <= 300 &&
+             data.quranArabic is string && data.quranArabic.size() <= 1500 &&
+             data.hadithReference is string && data.hadithReference.size() <= 300 &&
+             data.hadithGrade is string && data.hadithGrade.size() <= 100 &&
+             data.hadithArabic is string && data.hadithArabic.size() <= 1500 &&
+             data.keyFactsEn is list && data.keyFactsEn.size() <= 10 && (data.keyFactsEn.size() == 0 || data.keyFactsEn[0] is string) &&
+             data.keyFactsAr is list && data.keyFactsAr.size() <= 10 && (data.keyFactsAr.size() == 0 || data.keyFactsAr[0] is string) &&
+             data.keyFactsSo is list && data.keyFactsSo.size() <= 10 && (data.keyFactsSo.size() == 0 || data.keyFactsSo[0] is string) &&
+             data.published is bool &&
+             data.verifiedBy is string && data.verifiedBy.size() >= 1 && data.verifiedBy.size() <= 150 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuestion(data) {
+      return data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.level in ['beginner', 'intermediate', 'advanced'] &&
+             data.recommendedLessonId is string && data.recommendedLessonId.size() <= 128 &&
+             data.questionEn is string && data.questionEn.size() >= 1 && data.questionEn.size() <= 800 &&
+             data.questionAr is string && data.questionAr.size() >= 1 && data.questionAr.size() <= 800 &&
+             data.questionSo is string && data.questionSo.size() >= 1 && data.questionSo.size() <= 800 &&
+             data.optionsEn is list && data.optionsEn.size() == 4 && data.optionsEn[0] is string &&
+             data.optionsAr is list && data.optionsAr.size() == 4 && data.optionsAr[0] is string &&
+             data.optionsSo is list && data.optionsSo.size() == 4 && data.optionsSo[0] is string &&
+             data.correctIndices is list && data.correctIndices.size() >= 1 && data.correctIndices.size() <= 4 && data.correctIndices[0] is int &&
+             data.multiSelect is bool &&
+             data.explanationEn is string && data.explanationEn.size() >= 1 && data.explanationEn.size() <= 2000 &&
+             data.explanationAr is string && data.explanationAr.size() >= 1 && data.explanationAr.size() <= 2000 &&
+             data.explanationSo is string && data.explanationSo.size() >= 1 && data.explanationSo.size() <= 2000 &&
+             data.sourceReference is string && data.sourceReference.size() >= 1 && data.sourceReference.size() <= 400 &&
+             data.authenticityGrade is string && data.authenticityGrade.size() >= 1 && data.authenticityGrade.size() <= 100 &&
+             data.dailyFeatured is bool &&
+             data.published is bool &&
+             data.verifiedBy is string && data.verifiedBy.size() >= 1 && data.verifiedBy.size() <= 150 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContentReport(data) {
+      return data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 100 &&
+             data.targetType in ['question', 'lesson'] &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 250 &&
+             data.reason is string && data.reason.size() >= 5 && data.reason.size() <= 1000 &&
+             data.status in ['pending', 'reviewed', 'resolved', 'dismissed'] &&
+             (!('reviewerNote' in data) || (data.reviewerNote is string && data.reviewerNote.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredLanguage', 'darkMode', 'totalQuizzesCompleted', 'totalCorrectAnswers', 'totalQuestionsAnswered', 'currentStreak', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'preferredLanguage', 'darkMode', 'totalQuizzesCompleted', 'totalCorrectAnswers', 'totalQuestionsAnswered', 'currentStreak', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'darkMode', 'totalQuizzesCompleted', 'totalCorrectAnswers', 'totalQuestionsAnswered', 'currentStreak', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /quizResults/{resultId} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(resultId) && isOwner(userId);
+        allow create: if isValidId(resultId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'mode', 'categoryId', 'level', 'totalQuestions', 'correctCount', 'incorrectCount', 'percentage', 'timeUsedSeconds', 'language', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mode', 'categoryId', 'level', 'totalQuestions', 'correctCount', 'incorrectCount', 'percentage', 'timeUsedSeconds', 'language', 'createdAt']) &&
+                         isValidQuizResult(incoming());
+        allow update: if false;
+        allow delete: if isValidId(resultId) && isOwner(userId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(bookmarkId) && isOwner(userId);
+        allow create: if isValidId(bookmarkId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'itemType', 'itemId', 'categoryId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'itemType', 'itemId', 'categoryId', 'createdAt']) &&
+                         isValidBookmark(incoming());
+        allow update: if false;
+        allow delete: if isValidId(bookmarkId) && isOwner(userId);
+      }
+
+      match /lessonProgress/{lessonId} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(lessonId) && isOwner(userId);
+        allow create: if isValidId(lessonId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'lessonId', 'categoryId', 'completed', 'downloadedOffline', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'lessonId', 'categoryId', 'completed', 'downloadedOffline', 'updatedAt']) &&
+                         isValidLessonProgress(incoming());
+        allow update: if isValidId(lessonId) &&
+                         isOwner(userId) &&
+                         isValidLessonProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'downloadedOffline', 'updatedAt']);
+        allow delete: if isValidId(lessonId) && isOwner(userId);
+      }
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isValidId(categoryId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll(['code', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'descriptionEn', 'descriptionAr', 'descriptionSo', 'published', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['code', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'descriptionEn', 'descriptionAr', 'descriptionSo', 'published', 'updatedAt']) &&
+                       isValidCategory(incoming());
+      allow update: if isValidId(categoryId) &&
+                       isAdmin() &&
+                       isValidCategory(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['code', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'descriptionEn', 'descriptionAr', 'descriptionSo', 'published', 'updatedAt']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /lessons/{lessonId} {
+      allow get: if isValidId(lessonId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isValidId(lessonId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll(['categoryId', 'level', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'summaryEn', 'summaryAr', 'summarySo', 'bodyEn', 'bodyAr', 'bodySo', 'quranReference', 'quranArabic', 'hadithReference', 'hadithGrade', 'hadithArabic', 'keyFactsEn', 'keyFactsAr', 'keyFactsSo', 'published', 'verifiedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['categoryId', 'level', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'summaryEn', 'summaryAr', 'summarySo', 'bodyEn', 'bodyAr', 'bodySo', 'quranReference', 'quranArabic', 'hadithReference', 'hadithGrade', 'hadithArabic', 'keyFactsEn', 'keyFactsAr', 'keyFactsSo', 'published', 'verifiedBy', 'createdAt', 'updatedAt']) &&
+                       isValidLesson(incoming());
+      allow update: if isValidId(lessonId) &&
+                       isAdmin() &&
+                       isValidLesson(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'level', 'orderIndex', 'titleEn', 'titleAr', 'titleSo', 'summaryEn', 'summaryAr', 'summarySo', 'bodyEn', 'bodyAr', 'bodySo', 'quranReference', 'quranArabic', 'hadithReference', 'hadithGrade', 'hadithArabic', 'keyFactsEn', 'keyFactsAr', 'keyFactsSo', 'published', 'verifiedBy', 'updatedAt']);
+      allow delete: if isValidId(lessonId) && isAdmin();
+    }
+
+    match /questions/{questionId} {
+      allow get: if isValidId(questionId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isValidId(questionId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll(['categoryId', 'level', 'recommendedLessonId', 'questionEn', 'questionAr', 'questionSo', 'optionsEn', 'optionsAr', 'optionsSo', 'correctIndices', 'multiSelect', 'explanationEn', 'explanationAr', 'explanationSo', 'sourceReference', 'authenticityGrade', 'dailyFeatured', 'published', 'verifiedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['categoryId', 'level', 'recommendedLessonId', 'questionEn', 'questionAr', 'questionSo', 'optionsEn', 'optionsAr', 'optionsSo', 'correctIndices', 'multiSelect', 'explanationEn', 'explanationAr', 'explanationSo', 'sourceReference', 'authenticityGrade', 'dailyFeatured', 'published', 'verifiedBy', 'createdAt', 'updatedAt']) &&
+                       isValidQuestion(incoming());
+      allow update: if isValidId(questionId) &&
+                       isAdmin() &&
+                       isValidQuestion(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'level', 'recommendedLessonId', 'questionEn', 'questionAr', 'questionSo', 'optionsEn', 'optionsAr', 'optionsSo', 'correctIndices', 'multiSelect', 'explanationEn', 'explanationAr', 'explanationSo', 'sourceReference', 'authenticityGrade', 'dailyFeatured', 'published', 'verifiedBy', 'updatedAt']);
+      allow delete: if isValidId(questionId) && isAdmin();
+    }
+
+    match /contentReports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow create: if isValidId(reportId) &&
+                       isSignedIn() &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       !('reviewerNote' in incoming()) &&
+                       incoming().keys().hasAll(['reporterId', 'reporterName', 'targetType', 'targetId', 'targetTitle', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['reporterId', 'reporterName', 'targetType', 'targetId', 'targetTitle', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidContentReport(incoming());
+      allow update: if isValidId(reportId) &&
+                       isAdmin() &&
+                       isValidContentReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerNote', 'updatedAt']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+  }
+}
