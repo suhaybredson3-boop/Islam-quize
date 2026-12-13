@@ -1,0 +1,118 @@
+name: Build Islam Quiz APK
+
+on:
+  push:
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - '**/*.kt'
+      - '*.kts'
+      - '*.toml'
+      - '*.xml'
+      - '*.json'
+      - '*.ttf'
+      - '*.jpg'
+      - '*.png'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android project folders
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, shutil
+
+          root = Path('.')
+          app = root / 'app'
+          main = app / 'src/main'
+          java = main / 'java'
+          res = main / 'res'
+          for p in (java, res):
+              p.mkdir(parents=True, exist_ok=True)
+
+          # This repository was exported with Android files flattened into its root.
+          # Reconstruct paths from Kotlin package declarations without changing source.
+          for src in list(root.glob('*.kt')):
+              text = src.read_text(encoding='utf-8')
+              m = re.search(r'^package\s+([A-Za-z0-9_.]+)', text, re.M)
+              if not m:
+                  raise SystemExit(f'Cannot determine Kotlin package for {src}')
+              dest_dir = java.joinpath(*m.group(1).split('.'))
+              dest_dir.mkdir(parents=True, exist_ok=True)
+              shutil.move(str(src), str(dest_dir / src.name))
+
+          def move_if_exists(src, dest):
+              s = root / src
+              if s.exists():
+                  d = root / dest
+                  d.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.move(str(s), str(d))
+
+          move_if_exists('AndroidManifest.xml', 'app/src/main/AndroidManifest.xml')
+          move_if_exists('google-services.json', 'app/google-services.json')
+          move_if_exists('build.gradle.kts', 'app/build.gradle.kts')
+          move_if_exists('libs.versions.toml', 'gradle/libs.versions.toml')
+          move_if_exists('gradle-wrapper.properties', 'gradle/wrapper/gradle-wrapper.properties')
+          move_if_exists('proguard-rules.pro', 'app/proguard-rules.pro')
+
+          values = res / 'values'
+          for name in ('strings.xml', 'themes.xml', 'colors.xml'):
+              move_if_exists(name, f'app/src/main/res/values/{name}')
+          move_if_exists('backup_rules.xml', 'app/src/main/res/xml/backup_rules.xml')
+          move_if_exists('data_extraction_rules.xml', 'app/src/main/res/xml/data_extraction_rules.xml')
+
+          mip = res / 'mipmap-anydpi-v26'
+          mip.mkdir(parents=True, exist_ok=True)
+          for name in ('ic_launcher.xml', 'ic_launcher_round.xml'):
+              move_if_exists(name, f'app/src/main/res/mipmap-anydpi-v26/{name}')
+          for name in ('ic_launcher.png', 'ic_launcher_round.png'):
+              move_if_exists(name, f'app/src/main/res/mipmap-mdpi/{name}')
+
+          drawable = res / 'drawable'
+          drawable.mkdir(parents=True, exist_ok=True)
+          for name in ('ic_launcher_background.xml', 'ic_launcher_foreground.xml'):
+              move_if_exists(name, f'app/src/main/res/drawable/{name}')
+
+          fonts = res / 'font'
+          fonts.mkdir(parents=True, exist_ok=True)
+          for name in ('amiri.ttf', 'cairo.ttf', 'plus_jakarta_sans.ttf'):
+              move_if_exists(name, f'app/src/main/res/font/{name}')
+
+          images = res / 'drawable-nodpi'
+          images.mkdir(parents=True, exist_ok=True)
+          for name in ('img_app_icon_mark.jpg', 'img_islamic_banner.jpg'):
+              move_if_exists(name, f'app/src/main/res/drawable-nodpi/{name}')
+
+          # Keep settings.gradle.kts at the repository root; it already includes :app.
+          if not (app / 'build.gradle.kts').exists():
+              raise SystemExit('app/build.gradle.kts was not created')
+          if not (main / 'AndroidManifest.xml').exists():
+              raise SystemExit('AndroidManifest.xml was not placed')
+          print('Android project structure prepared.')
+          PY
+
+      - name: Build debug APK
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Islam-Quiz-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
