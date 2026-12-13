@@ -9,6 +9,7 @@ on:
       - '*.toml'
       - '*.xml'
       - '*.json'
+      - '.env.example'
       - '*.ttf'
       - '*.jpg'
       - '*.png'
