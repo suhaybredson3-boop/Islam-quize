@@ -42,18 +42,19 @@ jobs:
           app = root / 'app'
           main = app / 'src/main'
           java = main / 'java'
+          test_java = app / 'src/test/java'
           res = main / 'res'
-          for p in (java, res):
+          for p in (java, test_java, res):
               p.mkdir(parents=True, exist_ok=True)
 
-          # This repository was exported with Android files flattened into its root.
-          # Reconstruct paths from Kotlin package declarations without changing source.
+          # Reconstruct main and unit-test source paths from flattened Kotlin files.
           for src in list(root.glob('*.kt')):
               text = src.read_text(encoding='utf-8')
               m = re.search(r'^package\s+([A-Za-z0-9_.]+)', text, re.M)
               if not m:
                   raise SystemExit(f'Cannot determine Kotlin package for {src}')
-              dest_dir = java.joinpath(*m.group(1).split('.'))
+              source_root = test_java if src.name.endswith('Test.kt') else java
+              dest_dir = source_root.joinpath(*m.group(1).split('.'))
               dest_dir.mkdir(parents=True, exist_ok=True)
               shutil.move(str(src), str(dest_dir / src.name))
 
