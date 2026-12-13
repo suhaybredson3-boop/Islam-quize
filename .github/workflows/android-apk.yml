@@ -67,7 +67,6 @@ jobs:
           move_if_exists('AndroidManifest.xml', 'app/src/main/AndroidManifest.xml')
           move_if_exists('google-services.json', 'app/google-services.json')
           move_if_exists('build.gradle.kts', 'app/build.gradle.kts')
-          move_if_exists('.env.example', 'app/.env.example')
           move_if_exists('libs.versions.toml', 'gradle/libs.versions.toml')
           move_if_exists('gradle-wrapper.properties', 'gradle/wrapper/gradle-wrapper.properties')
           move_if_exists('proguard-rules.pro', 'app/proguard-rules.pro')
