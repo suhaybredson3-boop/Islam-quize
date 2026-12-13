@@ -41,6 +41,7 @@ import com.example.ui.theme.IslamicGeometricBackground
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 @Composable
 fun AuthScreen(
